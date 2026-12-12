@@ -92,13 +92,14 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
   .bar{align-items:stretch}.bar label,.bar label input{width:100%}.bar button{flex:1 1 100%}
   .gm th,.gm td{padding:7px 4px;font-size:12.5px}
   .gm thead th{font-size:11px}
-  .sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:#fff;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));gap:12px;justify-content:space-between;border-top:3px solid var(--red)}
-  .sticky div{display:flex;flex-direction:column;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#CFCFCF}
-  .sticky .gp{color:#4CD98A}.sticky .neg{color:#FF6B73}
-  .sticky b{font-size:16px;color:#fff;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+  .sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));gap:12px;justify-content:space-between;border-top:4px solid var(--good);background:#DDF3E4;color:#1F1F1F;transition:background .25s}
+  .sticky.low{background:#FFE0E3;border-top-color:var(--bad)}
+  .sticky div{display:flex;flex-direction:column;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#4A4A4A}
+  .sticky .gp{color:#00762F}.sticky .neg{color:#B00010}
+  .sticky b{font-size:16px;color:#1F1F1F;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
   footer{flex-direction:column}
 }
-@media (prefers-color-scheme:dark) and (max-width:640px){.sticky{background:#000}}
+@media (prefers-color-scheme:dark) and (max-width:720px){.sticky{background:#12301F;color:#F2F2F2}.sticky.low{background:#3C1519}.sticky div{color:#B8B8B8}.sticky b{color:#F2F2F2}.sticky .gp{color:#4CD98A}.sticky .neg{color:#FF8A92}}
 </style>
 </head>
 <body>
@@ -160,7 +161,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 </div>
 <footer><span>© Hitachi Energy 2026</span><span>Internal</span></footer>
 
-<div class="sticky" aria-live="polite">
+<div class="sticky" id="stickyBar" aria-live="polite">
 <div>Total<b id="sTot"></b></div>
 <div>GM total<b id="sGm"></b></div>
 <div>GM PO 1 / PO 2<b id="sPo"></b></div>
@@ -232,6 +233,7 @@ function calc(){
  applyHide();
  $('sTot').textContent=fmt(s);
  lastM=m;
+ $('stickyBar').classList.toggle('low',!(gmOk(m[0])&&gmOk(m[1])&&gmOk(m[2])));
  $('sGm').innerHTML=gmSpan(m[0]);
  $('sPo').innerHTML=gmSpan(m[1])+' / '+gmSpan(m[2]);
 }
