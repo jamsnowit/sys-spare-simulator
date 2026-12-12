@@ -29,6 +29,7 @@ h1{font-size:24px;line-height:1.2;font-weight:700;margin:0 0 6px;text-wrap:balan
 .body{padding:12px 14px 14px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 table.prices{table-layout:fixed}
+col.c1{width:25%}col.c2{width:11%}col.c3{width:16%}col.c4{width:23%}col.c5{width:15%}col.c6{width:10%}
 th{font-weight:700;font-size:12px;color:var(--muted);text-align:right;padding:8px 6px;border-bottom:2px solid var(--ink)}
 th small{display:block;font-weight:400;font-size:10px}
 td,tbody th{padding:8px 6px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line);font-size:14px}
@@ -47,6 +48,7 @@ button:active{opacity:.85}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px}
 .bar label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 .bar label input{width:150px}
+.mx{display:none}
 .pn{font-weight:400;font-size:11.5px;color:var(--muted);margin-top:1px;word-break:break-all}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;background:var(--chip);border-radius:2px}
 .gm .k td,.gm .k th{background:var(--soft);font-weight:700}
@@ -65,19 +67,16 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 @media (max-width:720px){
   h1{font-size:21px}
   .body{padding:10px}
-  table.prices thead{display:none}
-  table.prices,table.prices tbody,table.prices tfoot,table.prices tr{display:block;width:100%}
-  table.prices tr.item{border:1px solid var(--line);border-radius:3px;margin-bottom:10px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
-  table.prices tbody th{grid-column:1/-1;border:0;padding:0;font-size:16px;color:var(--red-d)}
-  table.prices td{border:0;padding:0;text-align:left}
-  table.prices td::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
-  table.prices td.ed{grid-column:1/-1}
-  table.prices td.ed input{text-align:left}
-  table.prices tfoot tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px;background:var(--chip)}
-  table.prices tfoot th{grid-column:1/-1;border:0}
-  table.prices tfoot td{border:0;text-align:left;padding:0}
-  table.prices tfoot td.nomob{display:none}
-  table.prices tfoot td::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+  table.prices .c5,table.prices .c6,table.prices td.hm,table.prices th.hm{display:none}
+  table.prices col.c1{width:25%}table.prices col.c2{width:17%}table.prices col.c3{width:22%}table.prices col.c4{width:36%}
+  table.prices td:nth-child(2){white-space:nowrap}
+  table.prices th{white-space:normal;font-size:11px;padding:6px 3px;line-height:1.2}
+  table.prices td,table.prices tbody th{padding:8px 3px;font-size:13px}
+  table.prices tbody th{font-size:13px;color:var(--red-d)}
+  table.prices .u{font-size:10.5px}
+  table.prices .mx{display:block;font-weight:400;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.3}
+  table.prices input[type=number]{min-height:40px;padding:6px 8px}
+  table.prices tfoot td,table.prices tfoot th{font-size:13px;padding:8px 3px}
   .bar{align-items:stretch}.bar label,.bar label input{width:100%}.bar button{flex:1 1 100%}
   .gm th,.gm td{padding:7px 4px;font-size:12.5px}
   .gm thead th{font-size:11px}
@@ -100,10 +99,10 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 <span class="lab">Offered prices</span>
 <div class="body">
 <table class="prices">
-<colgroup><col style="width:25%"><col style="width:11%"><col style="width:16%"><col style="width:23%"><col style="width:15%"><col style="width:10%"></colgroup>
-<thead><tr><th>Item</th><th>Qty</th><th>Offered 04-12</th><th>Option D (edit)</th><th>Option A</th><th>D ÷ cost</th></tr></thead>
+<colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup>
+<thead><tr><th>Item</th><th>Qty</th><th>Offered 04&#8209;12</th><th>Option D (edit)</th><th class="c5">Option A</th><th class="c6">D ÷ cost</th></tr></thead>
 <tbody id="rows"></tbody>
-<tfoot><tr><th>Total</th><td class="nomob"></td><td id="t0" data-l="Offered 04-12"></td><td id="td" data-l="Option D"></td><td id="ta" data-l="Option A"></td><td id="tx" data-l="D ÷ cost"></td></tr></tfoot>
+<tfoot><tr><th>Total<span class="mx" id="mxT"></span></th><td></td><td id="t0"></td><td id="td"></td><td id="ta" class="c5"></td><td id="tx" class="c6"></td></tr></tfoot>
 </table>
 <div class="bar">
 <label>Target total <input type="number" inputmode="numeric" id="target" step="100" value="2999900"></label>
@@ -173,12 +172,12 @@ var rows=$('rows');
 ITEMS.forEach(function(it,i){
  var tr=document.createElement('tr');tr.className='item';
  var pm=it[0].match(/ (1JNL\d+)/),nm=it[0].replace(/ 1JNL\d+/,'');
- tr.innerHTML='<th scope="row">'+nm+(pm?'<div class="pn">'+pm[1]+'</div>':'')+'</th>'
- +'<td data-l="Qty">'+it[1]+' → '+it[2]+'</td>'
- +'<td data-l="Offered 04-12">'+fmt(it[3])+'<div class="u">'+fmt(it[3]/it[1])+' / unit</div></td>'
- +'<td data-l="Option D (edit)" class="ed"><input type="number" inputmode="numeric" step="1000" data-i="'+i+'" value="'+it[6]+'" aria-label="Option D price '+it[0]+'"><div class="u pu"></div></td>'
- +'<td data-l="Option A">'+fmt(it[4])+'<div class="u">'+fmt(it[4]/it[2])+' / unit</div></td>'
- +'<td data-l="D ÷ cost" class="x"></td>';
+ tr.innerHTML='<th scope="row">'+nm+(pm?'<div class="pn">'+pm[1]+'</div>':'')+'<span class="mx">Opt A '+fmt(it[4])+'<br><span class="rx"></span></span></th>'
+ +'<td>'+it[1]+' → '+it[2]+'</td>'
+ +'<td>'+fmt(it[3])+'<div class="u">'+fmt(it[3]/it[1])+' / unit</div></td>'
+ +'<td class="ed"><input type="number" inputmode="numeric" step="1000" data-i="'+i+'" value="'+it[6]+'" aria-label="Option D price '+it[0]+'"><div class="u pu"></div></td>'
+ +'<td class="c5">'+fmt(it[4])+'<div class="u">'+fmt(it[4]/it[2])+' / unit</div></td>'
+ +'<td class="x c6"></td>';
  rows.appendChild(tr)});
 function prices(){return Array.prototype.map.call(document.querySelectorAll('#rows input'),function(e){return parseFloat(e.value)||0})}
 function num(id){return parseFloat($(id).value)||0}
@@ -198,9 +197,10 @@ function model(v,A){
 function calc(){
  var v=prices(),s=0,s0=0,sa=0,sc=0;
  document.querySelectorAll('#rows .x').forEach(function(c,i){c.textContent=(v[i]/ITEMS[i][5]).toFixed(2)+'x'});
+ document.querySelectorAll('#rows .rx').forEach(function(c,i){c.textContent='D÷cost '+(v[i]/ITEMS[i][5]).toFixed(2)+'x'});
  document.querySelectorAll('#rows .pu').forEach(function(c,i){c.textContent=fmt(v[i]/ITEMS[i][2])+' / unit'});
  v.forEach(function(x,i){s+=x;s0+=ITEMS[i][3];sa+=ITEMS[i][4];sc+=ITEMS[i][5]});
- $('t0').textContent=fmt(s0);$('td').textContent=fmt(s);$('ta').textContent=fmt(sa);$('tx').textContent=(s/sc).toFixed(2)+'x';
+ $('t0').textContent=fmt(s0);$('td').textContent=fmt(s);$('ta').textContent=fmt(sa);$('tx').textContent=(s/sc).toFixed(2)+'x';$('mxT').innerHTML='Opt A '+fmt(sa)+'<br>D÷cost '+(s/sc).toFixed(2)+'x';
  var g=num('target')-s;
  $('gapPill').textContent=g===0?'On target':(g>0?'Below target by ':'Above target by ')+fmt(Math.abs(g));
  var A={pm:num('pm'),freight:num('freight'),risk:num('risk'),mach:num('mach'),share:num('share')/100,varp:num('varp')/100,sga:num('sga')/100};
