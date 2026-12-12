@@ -149,7 +149,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 </section>
 
 </div>
-<footer><span>© Hitachi Energy 2026</span><span>Internal</span></footer>
+<footer><span>© Hitachi Energy 2026</span><span>Internal <span id="syncTag"></span></span></footer>
 
 <div class="sticky" id="stickyBar" aria-live="polite">
 <div class="sm" id="sMsg"></div>
@@ -161,6 +161,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 </div>
 
 <script>
+var SY={on:false,t:0,busy:false,timer:null};
 var ITEMS=[
 ["Heat sink",5,10,556510,938740,552016.84,999900,1],
 ["Dist. tube of PP",3,3,635555,333270,138854.59,400000,2],
@@ -199,7 +200,7 @@ function model(v,A){
  tot.prod=tot.item+tot.mach+tot.shared+tot.vr;tot.gm=tot.s-tot.prod;tot.sga=tot.s*A.sga;tot.nm=tot.gm-tot.sga;
  return [tot,out[0],out[1]];
 }
-function calc(){
+function calc(){if(SY&&!SY.busy)pushState();
  var v=prices(),s=0,s0=0,sa=0,sc=0;
  document.querySelectorAll('#rows .x').forEach(function(c,i){c.textContent=(v[i]/ITEMS[i][5]).toFixed(2)+'x'});
  document.querySelectorAll('#rows .rx').forEach(function(c,i){c.textContent='D÷cost '+(v[i]/ITEMS[i][5]).toFixed(2)+'x'});
@@ -277,6 +278,31 @@ $('rows').addEventListener('input',function(e){var k=e.target.getAttribute('data
 $('showcost').addEventListener('change',applyHide);
 $('reset').addEventListener('click',function(){clearLocks();document.querySelectorAll('#rows input').forEach(function(e,i){e.value=ITEMS[i][6]});calc();feedback(this,'Reset to start. '+gmTxt()+'.')});
 calc();
+
+/* Shared state (needs server.js; silently off when no /api/state) */
+function snap(){return {p:prices(),tg:num('target'),gm:num('gmt'),l:locked}}
+function applySnap(d){
+ var ins=document.querySelectorAll('#rows input');
+ ins.forEach(function(e,i){if(d.p&&d.p[i]!==undefined)e.value=d.p[i];e.classList.remove('locked')});
+ locked={};if(d.l)Object.keys(d.l).forEach(function(k){if(ins[k]){locked[k]=true;ins[k].classList.add('locked')}});
+ if(d.tg)$('target').value=d.tg;if(d.gm)$('gmt').value=d.gm;
+ SY.busy=true;calc();SY.busy=false;
+}
+function syncTag(m){var e=$('syncTag');if(e)e.textContent=m}
+function pushState(){
+ if(!SY.on||SY.busy)return;clearTimeout(SY.timer);
+ SY.timer=setTimeout(function(){
+  fetch('api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(snap())})
+  .then(function(r){return r.json()}).then(function(j){SY.t=j.t;syncTag('Shared \u00b7 saved')}).catch(function(){syncTag('Shared \u00b7 offline')})},400)}
+function pullState(first){
+ if(first!==true&&document.activeElement&&document.activeElement.tagName==='INPUT')return;
+ fetch('api/state?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  SY.on=true;
+  if(d&&d.t&&d.t>SY.t){SY.t=d.t;applySnap(d);syncTag('Shared \u00b7 updated')}
+  else if(first===true&&!d.t){pushState()}
+  else syncTag('Shared \u00b7 live')
+ }).catch(function(){if(first===true)SY.on=false})}
+pullState(true);setInterval(pullState,4000);
 </script>
 </body>
 </html>
