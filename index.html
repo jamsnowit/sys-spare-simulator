@@ -106,6 +106,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
   footer{flex-direction:column}
 }
 @media (prefers-color-scheme:dark) and (max-width:720px){.sticky{background:#12301F;color:#F2F2F2}.sticky.low{background:#3C1519}.sticky .sm{color:#4CD98A}.sticky.low .sm{color:#FF8A92}.sticky .sv div{color:#B8B8B8}.sticky .sv b{color:#F2F2F2}.sticky .gp{color:#4CD98A}.sticky .neg{color:#FF8A92}#reset{color:#06240F}}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}.presets button{min-height:52px;font-size:16px;line-height:1.2}
 </style>
 </head>
 <body>
@@ -113,6 +114,11 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 <div class="wrap">
 <div class="tags"><span class="tag red">Hitachi Energy</span><span class="tag">Tender 267524504TH</span><span class="tag">Internal</span></div>
 <h1>SYS SVC Light price simulator</h1>
+<div class="presets">
+<button type="button" id="reset">ราคาตั้ง</button>
+<button type="button" id="eq1">ราคาที่แยก PO ได้</button>
+</div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
 
 <section class="card">
 <span class="lab">Offered prices</span>
@@ -126,14 +132,11 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 <div class="bar">
 <label>Target total <input type="number" inputmode="numeric" id="target" step="100" value="2999900"></label>
 <label>Target GM % <input type="number" inputmode="decimal" id="gmt" step="0.1" value="22"></label>
-<button type="button" id="reset">Reset to Start</button>
 <span id="gapPill" class="pill"></span>
 </div>
 <div class="acts">
-<button type="button" id="eq1">Equalize GM %</button>
-<button type="button" id="eq2">Balance to target total</button>
+<button type="button" id="eq2">ช่วยเกลี่ยเลข</button>
 </div>
-<p class="status" id="status" role="status" aria-live="polite"></p>
 </div>
 </section>
 
@@ -255,7 +258,7 @@ function setPrices(S){
  [1,2].forEach(function(g){var sum=0;ITEMS.forEach(function(it,i){if(it[7]===g)sum+=p[i]});p[first[g]]+=t[g]-sum});
  document.querySelectorAll('#rows input').forEach(function(e,i){e.value=p[i]});
 }
-$('eq1').addEventListener('click',function(){clearLocks();setPrices(num('target'));calc();feedback(this,'GM equalized, total '+fmt(num('target'))+'. '+gmTxt()+'.')});
+$('eq1').addEventListener('click',function(){clearLocks();setPrices(num('target'));calc();feedback(this,'แยก PO ได้ GM เท่ากัน, total '+fmt(num('target'))+'. '+gmTxt()+'.')});
 var locked={};
 function clearLocks(){locked={};document.querySelectorAll('#rows input').forEach(function(e){e.classList.remove('locked')})}
 $('eq2').addEventListener('click',function(){
@@ -276,7 +279,7 @@ $('eq2').addEventListener('click',function(){
 $('rows').addEventListener('input',function(e){var k=e.target.getAttribute('data-i');if(k!==null){locked[k]=true;e.target.classList.add('locked')}calc()});
 ['target','gmt'].forEach(function(id){$(id).addEventListener('input',calc)});
 $('showcost').addEventListener('change',applyHide);
-$('reset').addEventListener('click',function(){clearLocks();document.querySelectorAll('#rows input').forEach(function(e,i){e.value=ITEMS[i][6]});calc();feedback(this,'Reset to start. '+gmTxt()+'.')});
+$('reset').addEventListener('click',function(){clearLocks();document.querySelectorAll('#rows input').forEach(function(e,i){e.value=ITEMS[i][6]});calc();feedback(this,'ราคาตั้ง (Option D). '+gmTxt()+'.')});
 calc();
 
 /* Shared state (needs server.js; silently off when no /api/state) */
@@ -302,7 +305,7 @@ function pullState(first){
   else if(first===true&&!d.t){pushState()}
   else syncTag('Shared \u00b7 live')
  }).catch(function(){if(first===true)SY.on=false})}
-pullState(true);setInterval(pullState,4000);
+if(typeof fetch==='function'){pullState(true);setInterval(pullState,4000)}
 </script>
 </body>
 </html>
