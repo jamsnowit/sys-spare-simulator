@@ -47,6 +47,8 @@ button.sec{background:transparent;color:var(--red)}
 button{touch-action:manipulation;transition:background .15s,transform .1s}
 button:active{background:var(--red-d);transform:scale(.97)}
 button.sec:active{background:var(--soft)}
+#reset{background:var(--good);border-color:var(--good);color:#fff}
+#reset:active{background:#006B30}
 button.done{background:var(--good);border-color:var(--good);color:#fff}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 input.locked{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
@@ -92,14 +94,18 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
   .bar{align-items:stretch}.bar label,.bar label input{width:100%}.bar button{flex:1 1 100%}
   .gm th,.gm td{padding:7px 4px;font-size:12.5px}
   .gm thead th{font-size:11px}
-  .sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));gap:12px;justify-content:space-between;border-top:4px solid var(--good);background:#DDF3E4;color:#1F1F1F;transition:background .25s}
-  .sticky.low{background:#FFE0E3;border-top-color:var(--bad)}
-  .sticky div{display:flex;flex-direction:column;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#4A4A4A}
+  body{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  .sticky{display:flex;flex-direction:column;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));border-top:6px solid var(--good);background:#C9EDD6;color:#1F1F1F;box-shadow:0 -6px 18px rgba(0,0,0,.22);transition:background .25s}
+  .sticky.low{background:#FFD0D5;border-top-color:var(--bad)}
+  .sticky .sm{font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#00762F}
+  .sticky.low .sm{color:#B00010}
+  .sticky .sv{display:flex;justify-content:space-between;gap:12px}
+  .sticky .sv div{display:flex;flex-direction:column;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#4A4A4A}
+  .sticky .sv b{font-size:21px;line-height:1.2;color:#1F1F1F;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
   .sticky .gp{color:#00762F}.sticky .neg{color:#B00010}
-  .sticky b{font-size:16px;color:#1F1F1F;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
   footer{flex-direction:column}
 }
-@media (prefers-color-scheme:dark) and (max-width:720px){.sticky{background:#12301F;color:#F2F2F2}.sticky.low{background:#3C1519}.sticky div{color:#B8B8B8}.sticky b{color:#F2F2F2}.sticky .gp{color:#4CD98A}.sticky .neg{color:#FF8A92}}
+@media (prefers-color-scheme:dark) and (max-width:720px){.sticky{background:#12301F;color:#F2F2F2}.sticky.low{background:#3C1519}.sticky .sm{color:#4CD98A}.sticky.low .sm{color:#FF8A92}.sticky .sv div{color:#B8B8B8}.sticky .sv b{color:#F2F2F2}.sticky .gp{color:#4CD98A}.sticky .neg{color:#FF8A92}#reset{color:#06240F}}
 </style>
 </head>
 <body>
@@ -120,7 +126,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 <div class="bar">
 <label>Target total <input type="number" inputmode="numeric" id="target" step="100" value="2999900"></label>
 <label>Target GM % <input type="number" inputmode="decimal" id="gmt" step="0.1" value="22"></label>
-<button type="button" class="sec" id="reset">Reset to Start</button>
+<button type="button" id="reset">Reset to Start</button>
 <span id="gapPill" class="pill"></span>
 </div>
 <div class="acts">
@@ -142,29 +148,16 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 </div>
 </section>
 
-<section class="card">
-<span class="lab">Cost assumptions</span>
-<div class="body">
-<div class="grid">
-<label>Freight and inland transport
-<select id="fpreset"><option value="142806.7">Pre-cal: 142,807</option><option value="259309">Updated: DHL 180,000 + duty 79,309</option><option value="custom">Custom</option></select>
-<input type="number" inputmode="decimal" id="freight" step="1000" value="142806.7"></label>
-<label>Project management<input type="number" inputmode="decimal" id="pm" step="100" value="13200"></label>
-<label>Risk provisions<input type="number" inputmode="decimal" id="risk" step="1000" value="40140.335"></label>
-<label>MACH change order cost<input type="number" inputmode="decimal" id="mach" step="1000" value="619965"></label>
-<label>PO 1 share of shared costs (%)<input type="number" inputmode="decimal" id="share" step="0.1" value="80.06"></label>
-<label>Sales-based provisions (% of sales)<input type="number" inputmode="decimal" id="varp" step="0.001" value="3.135"></label>
-<label>SG&amp;A (% of sales)<input type="number" inputmode="decimal" id="sga" step="0.1" value="21.1"></label>
-</div>
-</div>
-</section>
 </div>
 <footer><span>© Hitachi Energy 2026</span><span>Internal</span></footer>
 
 <div class="sticky" id="stickyBar" aria-live="polite">
+<div class="sm" id="sMsg"></div>
+<div class="sv">
 <div>Total<b id="sTot"></b></div>
 <div>GM total<b id="sGm"></b></div>
 <div>GM PO 1 / PO 2<b id="sPo"></b></div>
+</div>
 </div>
 
 <script>
@@ -191,7 +184,8 @@ ITEMS.forEach(function(it,i){
  +'<td class="x c6"></td>';
  rows.appendChild(tr)});
 function prices(){return Array.prototype.map.call(document.querySelectorAll('#rows input'),function(e){return parseFloat(e.value)||0})}
-function num(id){return parseFloat($(id).value)||0}
+var K={pm:13200,freight:142806.7,risk:40140.335,mach:619965,share:80.06,varp:3.135,sga:21.1};
+function num(id){if(K.hasOwnProperty(id))return K[id];return parseFloat($(id).value)||0}
 function row(s,c,m,sh,vr,sga){var r={s:s,item:c,mach:m,shared:sh,vr:vr};r.prod=c+m+sh+vr;r.gm=s-r.prod;r.sga=s*sga;r.nm=r.gm-r.sga;return r}
 function model(v,A){
  var po=[{s:0,c:0},{s:0,c:0}];
@@ -233,7 +227,9 @@ function calc(){
  applyHide();
  $('sTot').textContent=fmt(s);
  lastM=m;
- $('stickyBar').classList.toggle('low',!(gmOk(m[0])&&gmOk(m[1])&&gmOk(m[2])));
+ var bad=[];if(!gmOk(m[0]))bad.push('Total');if(!gmOk(m[1]))bad.push('PO 1');if(!gmOk(m[2]))bad.push('PO 2');
+ $('stickyBar').classList.toggle('low',bad.length>0);
+ $('sMsg').textContent=bad.length?'\u26A0 '+bad.join(' and ')+' below '+num('gmt')+'% GM':'\u2713 All cases at or above '+num('gmt')+'% GM';
  $('sGm').innerHTML=gmSpan(m[0]);
  $('sPo').innerHTML=gmSpan(m[1])+' / '+gmSpan(m[2]);
 }
@@ -277,9 +273,7 @@ $('eq2').addEventListener('click',function(){
  feedback(this,'Balanced to '+fmt(T)+' by adjusting '+free.length+' item'+(free.length>1?'s':'')+(nl?', kept your '+nl+' edited (red edge)':'')+'. '+gmTxt()+'.');
 });
 $('rows').addEventListener('input',function(e){var k=e.target.getAttribute('data-i');if(k!==null){locked[k]=true;e.target.classList.add('locked')}calc()});
-['target','gmt','pm','risk','mach','share','varp','sga'].forEach(function(id){$(id).addEventListener('input',calc)});
-$('freight').addEventListener('input',function(){$('fpreset').value='custom';calc()});
-$('fpreset').addEventListener('change',function(){if(this.value!=='custom'){$('freight').value=this.value}calc()});
+['target','gmt'].forEach(function(id){$(id).addEventListener('input',calc)});
 $('showcost').addEventListener('change',applyHide);
 $('reset').addEventListener('click',function(){clearLocks();document.querySelectorAll('#rows input').forEach(function(e,i){e.value=ITEMS[i][6]});calc();feedback(this,'Reset to start. '+gmTxt()+'.')});
 calc();
