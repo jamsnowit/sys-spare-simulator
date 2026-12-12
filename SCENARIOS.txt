@@ -1,0 +1,17 @@
+SYS SVC Light (267524504TH) - price scenarios, prepared 12 Dec 2026
+Each folder: Budgetary Offer (Word, edited in place from the 04-12 offer, Rev1) + Pre-Cal (Rev.02 with Sales Price changed only).
+
+Scenario                         Total      PO1 (HS+LG)  PO2 (DT+PEX)  GM total / PO1 / PO2
+1_Option D                      2,999,900   2,199,900     800,000       22.1% / 17.1% / 35.8%
+2_Equal GM 22.1pct              2,999,900   2,401,700     598,200       22.1% / 22.1% / 22.1%
+3_Equal GM 22.0pct              2,995,600   2,398,200     597,400       22.0% / 22.0% / 22.0%
+
+Item prices (THB): Heat sink | Dist. tube | PEX | LG 1JNL9015528 | LG ...553 | LG ...584 | LG ...595
+1: 999,900 | 400,000 | 400,000 | 300,000 | 300,000 | 300,000 | 300,000
+2: 1,160,900 | 292,000 | 306,200 | 314,300 | 314,300 | 308,300 | 303,900
+3: 1,159,200 | 291,600 | 305,800 | 313,800 | 313,800 | 307,900 | 303,500
+
+Notes
+- PO split GM is a simulator result (MACH split by sales share, shared costs by item cost); the Pre-Cal holds only the total price.
+- Pre-Cal files recalculate when opened in Excel (full recalc on load is set); scenarios 1 and 2 have the same total so the same Pre-Cal result.
+- Word: yellow = to confirm (revision R1, dates 11/12/2026, validity 10/01/2027, lead time 3/5 months, payment wording). Locked clauses unchanged.

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYS SVC Light price simulator</title>
+<meta name="claude:search" content="Internal price simulator for the SYS SVC Light spare-parts quotation (267524504TH). Edit the offered price of each of the seven items and see the total, per-unit prices, and gross margin for the whole sale and for two separate purchase orders. Looks like a compact finance worksheet. Also called a quotation what-if or margin calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f4;--panel:#ffffff;--ink:#1c2321;--muted:#5d6864;--line:#dde1de;--accent:#0b5d4f;--accent-soft:#e1f0ec;
+  --edit:#fff7d6;--edit-line:#d8c36a;--good:#14693a;--warn:#9a5b00;--bad:#a32d2d;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+:root[data-theme="dark"]{--bg:#141a18;--panel:#1c2421;--ink:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;--accent:#5fc7b1;--accent-soft:#1f3a34;--edit:#3a3517;--edit-line:#8a7a2a;--good:#6fd39b;--warn:#e0a547;--bad:#f08a8a;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a18;--panel:#1c2421;--ink:#e6ece9;--muted:#9aa8a2;--line:#2f3a36;--accent:#5fc7b1;--accent-soft:#1f3a34;--edit:#3a3517;--edit-line:#8a7a2a;--good:#6fd39b;--warn:#e0a547;--bad:#f08a8a;color-scheme:dark}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 20px;max-width:70ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:560px}
+th{font-weight:500;font-size:12px;color:var(--muted);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 8px;text-align:right;font-family:var(--mono);font-size:13px}
+th:first-child,td:first-child{text-align:left;font-family:var(--sans)}
+tr.main td{border-top:1px solid var(--line)}
+tr.unit td{font-size:12px;color:var(--muted);padding-top:0;padding-bottom:8px}
+tr.tot td{border-top:2px solid var(--ink);font-weight:600}
+input[type=number]{font:inherit;font-family:var(--mono);font-size:13px;text-align:right;color:var(--ink);background:var(--edit);border:1px solid var(--edit-line);border-radius:6px;padding:6px 8px;width:100%;min-width:92px}
+input[type=number]:focus,select:focus,button:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+select{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+button{font:inherit;font-size:13px;font-weight:500;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{background:var(--accent-soft)}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:14px}
+.bar label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.bar input[type=number]{width:130px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tile .l{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--mono);font-size:19px;font-weight:500;margin-top:2px}
+.ok{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.gm td.key{font-weight:600;background:var(--accent-soft)}
+.gm tr.cost.hide{display:none}
+.pill{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:500;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin:10px 0 0;max-width:80ch}
+.check{font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>SYS SVC Light price simulator</h1>
+<p class="sub">Quotation 267524504TH, Siam Yamato Steel. Change the yellow prices to test the offer. Totals, per-unit prices and gross margin (whole sale, PO 1 and PO 2) recalculate as you type. The Equal GM buttons set prices so the whole sale, PO 1 and PO 2 all earn the same gross margin. THB, excluding VAT.</p>
+
+<div class="card">
+<h2>Offered prices</h2>
+<div class="scroll">
+<table id="prices">
+<thead><tr><th>Item</th><th>Qty</th><th>Offered 04-12</th><th>Option D (edit)</th><th>Option A</th><th>D ÷ cost</th></tr></thead>
+<tbody id="rows"></tbody>
+<tfoot><tr class="tot"><td>Total</td><td></td><td id="t0"></td><td id="td"></td><td id="ta"></td><td id="tx"></td></tr></tfoot>
+</table>
+</div>
+<div class="bar">
+<label>Target total <input type="number" id="target" step="100" value="2999900"></label>
+<button type="button" id="reset">Reset to saved Option D</button>
+<label>Target GM % <input type="number" id="gmt" step="0.1" value="22" style="width:80px"></label>
+<button type="button" id="eq1">Equal GM at target total</button>
+<button type="button" id="eq2">Equal GM at target % (solves total)</button>
+<span id="gapPill" class="pill"></span>
+</div>
+</div>
+
+<div class="card">
+<h2>Gross margin simulation</h2>
+<div class="bar" style="margin:0 0 8px"><label><input type="checkbox" id="showcost" checked> Show cost detail</label></div>
+<div class="scroll">
+<table class="gm">
+<thead><tr><th>THB</th><th>Whole sale</th><th>PO 1: heat sink + light guide</th><th>PO 2: dist. tube + PEX</th></tr></thead>
+<tbody id="gm"></tbody>
+</table>
+</div>
+<p class="note">MACH change order cost is split between the POs by their share of Option D sales. Freight, project management and risk provision are split by the PO 1 share set below. Bond, stamp duty, warranty and contingency follow each PO's own sales. Gross margin is price minus production cost, as in the Pre-cal; net margin also deducts SG&amp;A.</p>
+<p class="check" id="check"></p>
+</div>
+
+<div class="card">
+<h2>Cost assumptions (from Pre-cal Rev.02, 11-12-2026)</h2>
+<div class="grid">
+<label>Freight and inland transport
+<select id="fpreset"><option value="142806.7">Pre-cal: 142,807</option><option value="259309">Updated: DHL 180,000 + duty 79,309</option><option value="custom">Custom</option></select>
+<input type="number" id="freight" step="1000" value="142806.7"></label>
+<label>Project management<input type="number" id="pm" step="100" value="13200"></label>
+<label>Risk provisions<input type="number" id="risk" step="1000" value="40140.335"></label>
+<label>MACH change order cost<input type="number" id="mach" step="1000" value="619965"></label>
+<label>PO 1 share of shared costs (%)<input type="number" id="share" step="0.1" value="80.06"></label>
+<label>Sales-based provisions (% of sales)<input type="number" id="varp" step="0.001" value="3.135"></label>
+<label>SG&amp;A (% of sales)<input type="number" id="sga" step="0.1" value="21.1"></label>
+</div>
+<p class="note">Sales-based provisions = bond 0.035% + stamp duty 0.1% + warranty 0.5% + contingency 2.5%. The PO 1 share defaults to its share of item cost. Item cost is the Pre-cal USD cost at 34.4425.</p>
+</div>
+</div>
+
+<script>
+var ITEMS=[
+["Heat sink",5,10,556510,938740,552016.84,999900,1],
+["Dist. tube of PP",3,3,635555,333270,138854.59,400000,2],
+["Pipe of PEX",20,50,223565,343190,145622.89,400000,2],
+["Light guide 1JNL9015528",2,2,387330,348800,149448.76,300000,1],
+["Light guide 1JNL9015553",2,2,387330,348800,149448.76,300000,1],
+["Light guide 1JNL9015584",2,2,383058,344660,146623.79,300000,1],
+["Light guide 1JNL9015595",2,2,376652,341540,144504.89,300000,1]];
+var $=function(id){return document.getElementById(id)};
+var fmt=function(n){return Math.round(n).toLocaleString('en-US')};
+var pct=function(n){return (n*100).toFixed(1)+'%'};
+var rows=$('rows');
+ITEMS.forEach(function(it,i){
+ var a=document.createElement('tr');a.className='main';
+ a.innerHTML='<td>'+it[0]+'</td><td>'+it[1]+' → '+it[2]+'</td><td>'+fmt(it[3])+'</td><td><input type="number" step="1000" data-i="'+i+'" value="'+it[6]+'" aria-label="Option D price '+it[0]+'"></td><td>'+fmt(it[4])+'</td><td class="x"></td>';
+ var b=document.createElement('tr');b.className='unit';
+ b.innerHTML='<td>per unit</td><td></td><td>'+fmt(it[3]/it[1])+'</td><td class="u"></td><td>'+fmt(it[4]/it[2])+'</td><td></td>';
+ rows.appendChild(a);rows.appendChild(b)});
+function prices(){return Array.prototype.map.call(document.querySelectorAll('#rows input'),function(e){return parseFloat(e.value)||0})}
+function num(id){return parseFloat($(id).value)||0}
+function model(v,A){
+ var po=[{s:0,c:0},{s:0,c:0}];
+ v.forEach(function(x,i){var g=ITEMS[i][7]-1;po[g].s+=x;po[g].c+=ITEMS[i][5]});
+ var S=po[0].s+po[1].s;
+ var sh=[A.share,1-A.share];
+ var out=[];
+ for(var k=0;k<2;k++){
+  var mach=S>0?A.mach*po[k].s/S:0, shared=(A.pm+A.freight+A.risk)*sh[k], vr=po[k].s*A.varp;
+  out.push(row(po[k].s,po[k].c,mach,shared,vr,A.sga));
+ }
+ var tot={s:out[0].s+out[1].s,item:out[0].item+out[1].item,mach:out[0].mach+out[1].mach,shared:out[0].shared+out[1].shared,vr:out[0].vr+out[1].vr};
+ tot.prod=tot.item+tot.mach+tot.shared+tot.vr;tot.gm=tot.s-tot.prod;tot.sga=tot.s*A.sga;tot.nm=tot.gm-tot.sga;
+ return [tot,out[0],out[1]];
+}
+function row(s,c,m,sh,vr,sga){var r={s:s,item:c,mach:m,shared:sh,vr:vr};r.prod=c+m+sh+vr;r.gm=s-r.prod;r.sga=s*sga;r.nm=r.gm-r.sga;return r}
+function calc(){
+ var v=prices(),s=0,s0=0,sa=0,sc=0;
+ document.querySelectorAll('#rows .x').forEach(function(c,i){c.textContent=(v[i]/ITEMS[i][5]).toFixed(2)+'x'});
+ document.querySelectorAll('#rows .u').forEach(function(c,i){c.textContent=fmt(v[i]/ITEMS[i][2])});
+ v.forEach(function(x,i){s+=x;s0+=ITEMS[i][3];sa+=ITEMS[i][4];sc+=ITEMS[i][5]});
+ $('t0').textContent=fmt(s0);$('td').textContent=fmt(s);$('ta').textContent=fmt(sa);$('tx').textContent=(s/sc).toFixed(2)+'x';
+ var g=num('target')-s,gp=$('gapPill');
+ gp.textContent=g===0?'On target':(g>0?'Below target by ':'Above target by ')+fmt(Math.abs(g));
+ var A={pm:num('pm'),freight:num('freight'),risk:num('risk'),mach:num('mach'),share:num('share')/100,varp:num('varp')/100,sga:num('sga')/100};
+ var m=model(v,A);
+ var defs=[["Sales",'s',0],["Item cost",'item',1],["MACH cost (by sales share)",'mach',1],["Freight, PM, risk (shared)",'shared',1],["Bond, stamp, warranty, contingency",'vr',1],["Production cost",'prod',1],["Gross margin",'gm',2],["Gross margin %",'gmp',2],["SG&A",'sga',1],["Net margin",'nm',0],["Net margin %",'nmp',0]];
+ var h='';
+ defs.forEach(function(d){
+  h+='<tr class="'+(d[2]===1?'cost':'')+(d[2]===2?' key':'')+'"><td'+(d[2]===2?' class="key"':'')+'>'+d[0]+'</td>';
+  m.forEach(function(x){
+   var val;
+   if(d[1]==='gmp')val=pct(x.s?x.gm/x.s:0);else if(d[1]==='nmp')val=pct(x.s?x.nm/x.s:0);else val=fmt(x[d[1]]);
+   var cl=d[2]===2?' class="key"':'';
+   if(d[1]==='nm'||d[1]==='nmp'){cl=x.nm<0?' class="bad"':''}
+   h+='<td'+cl+'>'+val+'</td>';
+  });h+='</tr>';
+ });
+ $('gm').innerHTML=h;
+ applyHide();
+ var D={pm:13200,freight:142806.7,risk:40140.335,mach:619965,share:0.8006,varp:0.03135,sga:0.211};
+ var ck=model([1160520,291920,306150,314190,314190,308250,303780].map(function(x){return x*2999000/2999000}),D)[0];
+ var scale=2999000/ (ck.s);var totalCost=2046485.52+13200+142806.7+40140.335+0.03135*2999000;var gmc=2999000-totalCost;
+ var ok=Math.abs(gmc-662348.79)<5;
+ $('check').innerHTML='Model check against Pre-cal at 2,999,000: gross margin '+fmt(gmc)+' ('+pct(gmc/2999000)+') '+(ok?'<span class="ok">matches 662,349</span>':'<span class="bad">does not match</span>');
+}
+function applyHide(){var on=$('showcost').checked;document.querySelectorAll('#gm tr.cost').forEach(function(r){r.classList.toggle('hide',!on)})}
+function share(){var po1=0,t=0;ITEMS.forEach(function(it){t+=it[5];if(it[7]===1)po1+=it[5]});return po1/t*100}
+function setPrices(S){
+ var A1=0,A2=0;ITEMS.forEach(function(it){if(it[7]===1)A1+=it[5];else A2+=it[5]});
+ var sh=num('share')/100,shared=num('pm')+num('freight')+num('risk');
+ var s1=S*(A1+shared*sh)/(A1+A2+shared),s2=S-s1,p=[],t={1:Math.round(s1/100)*100,2:Math.round(s2/100)*100},first={};
+ ITEMS.forEach(function(it,i){var g=it[7],base=g===1?s1:s2,A=g===1?A1:A2;p[i]=Math.round(base*it[5]/A/100)*100;if(!first[g])first[g]=i});
+ [1,2].forEach(function(g){var sum=0;ITEMS.forEach(function(it,i){if(it[7]===g)sum+=p[i]});p[first[g]]+=t[g]-sum});
+ document.querySelectorAll('#rows input').forEach(function(e,i){e.value=p[i]});
+}
+$('eq1').addEventListener('click',function(){setPrices(num('target'));calc()});
+$('eq2').addEventListener('click',function(){
+ var sc=0;ITEMS.forEach(function(it){sc+=it[5]});
+ var g=num('gmt')/100,S=Math.round((sc+num('mach')+num('pm')+num('freight')+num('risk'))/(1-num('varp')/100-g)/100)*100;
+ $('target').value=S;setPrices(S);calc()});
+$('rows').addEventListener('input',calc);
+['target','pm','risk','mach','share','varp','sga'].forEach(function(id){$(id).addEventListener('input',calc)});
+$('freight').addEventListener('input',function(){$('fpreset').value='custom';calc()});
+$('fpreset').addEventListener('change',function(){if(this.value!=='custom'){$('freight').value=this.value}calc()});
+$('showcost').addEventListener('change',applyHide);
+$('reset').addEventListener('click',function(){document.querySelectorAll('#rows input').forEach(function(e,i){e.value=ITEMS[i][6]});calc()});
+calc();
+</script>
+</body>
+</html>
