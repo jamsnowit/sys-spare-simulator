@@ -49,8 +49,8 @@ button:active{background:var(--red-d);transform:scale(.97)}
 button.sec:active{background:var(--soft)}
 button.done{background:var(--good);border-color:var(--good);color:#fff}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.act p{font-size:12px;color:var(--muted);margin:6px 0 0}
-.act button{width:100%}
+input.locked{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.acts button{width:100%}
 .status{font-size:13px;font-weight:700;margin:12px 0 0;padding:0;min-height:0}
 .status.on{padding:8px 10px;background:var(--kbg);border-left:4px solid var(--good)}
 @keyframes fl{from{background:#8FE0AE}to{background:var(--edit)}}
@@ -106,7 +106,6 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 <div class="wrap">
 <div class="tags"><span class="tag red">Hitachi Energy</span><span class="tag">Tender 267524504TH</span><span class="tag">Internal</span></div>
 <h1>SYS SVC Light price simulator</h1>
-<p class="sub">Siam Yamato Steel, spare parts quotation. Change the yellow prices to test the offer. Totals, per-unit prices and gross margin for the whole sale, PO 1 and PO 2 update as you type. THB, excluding VAT.</p>
 
 <section class="card">
 <span class="lab">Offered prices</span>
@@ -115,26 +114,26 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup>
 <thead><tr><th>Item</th><th>Qty</th><th>Offered 04&#8209;12</th><th>Option D (edit)</th><th class="c5">Option A</th><th class="c6">D ÷ cost</th></tr></thead>
 <tbody id="rows"></tbody>
-<tfoot><tr><th>Total<span class="mx" id="mxT"></span></th><td></td><td id="t0"></td><td id="td"></td><td id="ta" class="c5"></td><td id="tx" class="c6"></td></tr></tfoot>
+<tfoot><tr><th>Total</th><td></td><td id="t0"></td><td id="td"></td><td id="ta" class="c5"></td><td id="tx" class="c6"></td></tr></tfoot>
 </table>
 <div class="bar">
 <label>Target total <input type="number" inputmode="numeric" id="target" step="100" value="2999900"></label>
-<label>Target GM % <input type="number" inputmode="decimal" id="gmt" step="0.1" value="22"></label>
-<button type="button" class="sec" id="reset">Reset to saved Option D</button>
+<label>Target GM % (green if at or above) <input type="number" inputmode="decimal" id="gmt" step="0.1" value="22"></label>
+<button type="button" class="sec" id="reset">Reset to Start</button>
 <span id="gapPill" class="pill"></span>
 </div>
-<p class="status" id="status" role="status" aria-live="polite"></p>
 <div class="acts">
-<div class="act"><button type="button" id="eq1">Equal GM, keep total</button><p>Keeps the Target total and moves price between PO 1 and PO 2 so the whole sale, PO 1 and PO 2 all earn the same GM %. The GM % is whatever that total gives.</p></div>
-<div class="act"><button type="button" id="eq2">Equal GM, hit target %</button><p>Finds the total price that earns the Target GM %, sets it as the new Target total, and prices every item so all three cases earn that GM %.</p></div>
+<button type="button" id="eq1">Equalize GM %</button>
+<button type="button" id="eq2">Balance to target total</button>
 </div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
 </div>
 </section>
 
 <section class="card">
 <span class="lab">Gross margin simulation</span>
 <div class="body">
-<label class="chk"><input type="checkbox" id="showcost" checked> Show cost detail</label>
+<label class="chk"><input type="checkbox" id="showcost"> Show cost detail</label>
 <table class="gm">
 <thead><tr><th>THB</th><th>Total</th><th>PO 1<small>HS + LG</small></th><th>PO 2<small>DT + PEX</small></th></tr></thead>
 <tbody id="gm"></tbody>
@@ -215,7 +214,7 @@ function calc(){
  document.querySelectorAll('#rows .rx').forEach(function(c,i){c.textContent='D÷cost '+(v[i]/ITEMS[i][5]).toFixed(2)+'x'});
  document.querySelectorAll('#rows .pu').forEach(function(c,i){c.textContent=fmt(v[i]/ITEMS[i][2])+' / unit'});
  v.forEach(function(x,i){s+=x;s0+=ITEMS[i][3];sa+=ITEMS[i][4];sc+=ITEMS[i][5]});
- $('t0').textContent=fmt(s0);$('td').textContent=fmt(s);$('ta').textContent=fmt(sa);$('tx').textContent=(s/sc).toFixed(2)+'x';$('mxT').innerHTML='Opt A '+fmt(sa)+'<br>D÷cost '+(s/sc).toFixed(2)+'x';
+ $('t0').textContent=fmt(s0);$('td').textContent=fmt(s);$('ta').textContent=fmt(sa);$('tx').textContent=(s/sc).toFixed(2)+'x';
  var g=num('target')-s;
  $('gapPill').textContent=g===0?'On target':(g>0?'Below target by ':'Above target by ')+fmt(Math.abs(g));
  var A={pm:num('pm'),freight:num('freight'),risk:num('risk'),mach:num('mach'),share:num('share')/100,varp:num('varp')/100,sga:num('sga')/100};
@@ -263,17 +262,30 @@ function setPrices(S){
  [1,2].forEach(function(g){var sum=0;ITEMS.forEach(function(it,i){if(it[7]===g)sum+=p[i]});p[first[g]]+=t[g]-sum});
  document.querySelectorAll('#rows input').forEach(function(e,i){e.value=p[i]});
 }
-$('eq1').addEventListener('click',function(){setPrices(num('target'));calc();feedback(this,'Equal GM, total kept at '+fmt(num('target'))+'. '+gmTxt()+'.')});
+$('eq1').addEventListener('click',function(){clearLocks();setPrices(num('target'));calc();feedback(this,'GM equalized, total '+fmt(num('target'))+'. '+gmTxt()+'.')});
+var locked={};
+function clearLocks(){locked={};document.querySelectorAll('#rows input').forEach(function(e){e.classList.remove('locked')})}
 $('eq2').addEventListener('click',function(){
- var sc=0;ITEMS.forEach(function(it){sc+=it[5]});
- var g=num('gmt')/100,S=Math.round((sc+num('mach')+num('pm')+num('freight')+num('risk'))/(1-num('varp')/100-g)/100)*100;
- $('target').value=S;setPrices(S);calc();feedback(this,'Total set to '+fmt(S)+' to earn '+num('gmt')+'% GM. '+gmTxt()+'.')});
-$('rows').addEventListener('input',calc);
+ var v=prices(),T=num('target'),cur=0,i;v.forEach(function(x){cur+=x});
+ var diff=T-cur,free=[],nl=0;
+ v.forEach(function(x,k){if(locked[k])nl++;else free.push(k)});
+ var all=false;if(!free.length){free=v.map(function(_,k){return k});all=true;nl=0}
+ if(diff===0){feedback(this,'Already at '+fmt(T)+'. '+gmTxt()+'.');return}
+ var base=0;free.forEach(function(k){base+=v[k]});
+ var adj=free.map(function(k){return Math.round(diff*v[k]/base/100)*100}),sum=0,big=0;
+ adj.forEach(function(x,j){sum+=x;if(v[free[j]]>v[free[big]])big=j});
+ adj[big]+=diff-sum;
+ var inputs=document.querySelectorAll('#rows input');
+ free.forEach(function(k,j){inputs[k].value=v[k]+adj[j]});
+ calc();
+ feedback(this,'Balanced to '+fmt(T)+' by adjusting '+free.length+' item'+(free.length>1?'s':'')+(nl?', kept your '+nl+' edited (red edge)':'')+'. '+gmTxt()+'.');
+});
+$('rows').addEventListener('input',function(e){var k=e.target.getAttribute('data-i');if(k!==null){locked[k]=true;e.target.classList.add('locked')}calc()});
 ['target','gmt','pm','risk','mach','share','varp','sga'].forEach(function(id){$(id).addEventListener('input',calc)});
 $('freight').addEventListener('input',function(){$('fpreset').value='custom';calc()});
 $('fpreset').addEventListener('change',function(){if(this.value!=='custom'){$('freight').value=this.value}calc()});
 $('showcost').addEventListener('change',applyHide);
-$('reset').addEventListener('click',function(){document.querySelectorAll('#rows input').forEach(function(e,i){e.value=ITEMS[i][6]});calc();feedback(this,'Reset to saved Option D. '+gmTxt()+'.')});
+$('reset').addEventListener('click',function(){clearLocks();document.querySelectorAll('#rows input').forEach(function(e,i){e.value=ITEMS[i][6]});calc();feedback(this,'Reset to start. '+gmTxt()+'.')});
 calc();
 </script>
 </body>
