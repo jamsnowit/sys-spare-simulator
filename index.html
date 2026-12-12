@@ -28,16 +28,17 @@ h1{font-size:24px;line-height:1.2;font-weight:700;margin:0 0 6px;text-wrap:balan
 .lab{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:6px 12px}
 .body{padding:12px 14px 14px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th{font-weight:700;font-size:12px;color:var(--muted);text-align:right;padding:8px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+table.prices{table-layout:fixed}
+th{font-weight:700;font-size:12px;color:var(--muted);text-align:right;padding:8px 6px;border-bottom:2px solid var(--ink)}
 th small{display:block;font-weight:400;font-size:10px}
-td,tbody th{padding:8px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line);font-size:14px}
+td,tbody th{padding:8px 6px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line);font-size:14px}
 thead th:first-child,tbody th{text-align:left}
 tbody th{font-weight:600;color:var(--ink);font-size:14px;white-space:normal}
 .u{font-size:11.5px;color:var(--muted);margin-top:2px}
 tfoot td,tfoot th{border-top:2px solid var(--ink);border-bottom:0;font-weight:700;text-align:right}
 tfoot th{text-align:left;font-size:14px;color:var(--ink)}
 input[type=number],select{font:inherit;font-size:16px;font-variant-numeric:tabular-nums;color:var(--ink);border-radius:3px}
-input[type=number]{width:100%;min-width:110px;min-height:44px;text-align:right;background:var(--edit);border:1px solid var(--edit-line);padding:8px 10px}
+input[type=number]{width:100%;min-width:0;min-height:44px;text-align:right;background:var(--edit);border:1px solid var(--edit-line);padding:8px 10px}
 select{width:100%;min-height:44px;background:var(--panel);border:1px solid var(--line);padding:8px}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
 button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:3px;cursor:pointer;border:1px solid var(--red);background:var(--red);color:#fff}
@@ -46,6 +47,7 @@ button:active{opacity:.85}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px}
 .bar label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 .bar label input{width:150px}
+.pn{font-weight:400;font-size:11.5px;color:var(--muted);margin-top:1px;word-break:break-all}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;background:var(--chip);border-radius:2px}
 .gm .k td,.gm .k th{background:var(--soft);font-weight:700}
 .gm tbody th{font-weight:500}
@@ -60,7 +62,7 @@ button:active{opacity:.85}
 .legend{font-size:12px;color:var(--muted);margin-top:8px}
 footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-left)) 12px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .sticky{display:none}
-@media (max-width:640px){
+@media (max-width:720px){
   h1{font-size:21px}
   .body{padding:10px}
   table.prices thead{display:none}
@@ -98,6 +100,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 <span class="lab">Offered prices</span>
 <div class="body">
 <table class="prices">
+<colgroup><col style="width:25%"><col style="width:11%"><col style="width:16%"><col style="width:23%"><col style="width:15%"><col style="width:10%"></colgroup>
 <thead><tr><th>Item</th><th>Qty</th><th>Offered 04-12</th><th>Option D (edit)</th><th>Option A</th><th>D ÷ cost</th></tr></thead>
 <tbody id="rows"></tbody>
 <tfoot><tr><th>Total</th><td class="nomob"></td><td id="t0" data-l="Offered 04-12"></td><td id="td" data-l="Option D"></td><td id="ta" data-l="Option A"></td><td id="tx" data-l="D ÷ cost"></td></tr></tfoot>
@@ -169,7 +172,8 @@ var pct=function(n){return (n*100).toFixed(1)+'%'};
 var rows=$('rows');
 ITEMS.forEach(function(it,i){
  var tr=document.createElement('tr');tr.className='item';
- tr.innerHTML='<th scope="row">'+it[0]+'</th>'
+ var pm=it[0].match(/ (1JNL\d+)/),nm=it[0].replace(/ 1JNL\d+/,'');
+ tr.innerHTML='<th scope="row">'+nm+(pm?'<div class="pn">'+pm[1]+'</div>':'')+'</th>'
  +'<td data-l="Qty">'+it[1]+' → '+it[2]+'</td>'
  +'<td data-l="Offered 04-12">'+fmt(it[3])+'<div class="u">'+fmt(it[3]/it[1])+' / unit</div></td>'
  +'<td data-l="Option D (edit)" class="ed"><input type="number" inputmode="numeric" step="1000" data-i="'+i+'" value="'+it[6]+'" aria-label="Option D price '+it[0]+'"><div class="u pu"></div></td>'
