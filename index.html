@@ -118,7 +118,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 </table>
 <div class="bar">
 <label>Target total <input type="number" inputmode="numeric" id="target" step="100" value="2999900"></label>
-<label>Target GM % (green if at or above) <input type="number" inputmode="decimal" id="gmt" step="0.1" value="22"></label>
+<label>Target GM % <input type="number" inputmode="decimal" id="gmt" step="0.1" value="22"></label>
 <button type="button" class="sec" id="reset">Reset to Start</button>
 <span id="gapPill" class="pill"></span>
 </div>
@@ -138,9 +138,6 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 <thead><tr><th>THB</th><th>Total</th><th>PO 1<small>HS + LG</small></th><th>PO 2<small>DT + PEX</small></th></tr></thead>
 <tbody id="gm"></tbody>
 </table>
-<p class="legend">PO 1 = heat sink + light guides. PO 2 = dist. tube + PEX. Gross margin % is green at or above the Target GM % (22 by default), red below it.</p>
-<p class="note">MACH change order cost is split between the POs by their share of Option D sales. Freight, project management and risk provision are split by the PO 1 share set below. Bond, stamp duty, warranty and contingency follow each PO's own sales. Gross margin is price minus production cost, as in the Pre-cal; net margin also deducts SG&amp;A.</p>
-<p class="note" id="check"></p>
 </div>
 </section>
 
@@ -158,11 +155,10 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 <label>Sales-based provisions (% of sales)<input type="number" inputmode="decimal" id="varp" step="0.001" value="3.135"></label>
 <label>SG&amp;A (% of sales)<input type="number" inputmode="decimal" id="sga" step="0.1" value="21.1"></label>
 </div>
-<p class="note">Source: Pre-cal Rev.02, 11-12-2026, USD cost at 34.4425. Sales-based provisions = bond 0.035% + stamp duty 0.1% + warranty 0.5% + contingency 2.5%. The PO 1 share defaults to its share of item cost.</p>
 </div>
 </section>
 </div>
-<footer><span>© Hitachi Energy 2026. Internal working tool, contains cost and margin data.</span><span>Simulation only, not an offer.</span></footer>
+<footer><span>© Hitachi Energy 2026</span><span>Internal</span></footer>
 
 <div class="sticky" aria-live="polite">
 <div>Total<b id="sTot"></b></div>
@@ -238,8 +234,6 @@ function calc(){
  lastM=m;
  $('sGm').innerHTML=gmSpan(m[0]);
  $('sPo').innerHTML=gmSpan(m[1])+' / '+gmSpan(m[2]);
- var totalCost=2046485.52+13200+142806.7+40140.335+0.03135*2999000,gmc=2999000-totalCost,ok=Math.abs(gmc-662348.79)<5;
- $('check').innerHTML='Model check against Pre-cal at 2,999,000: gross margin '+fmt(gmc)+' ('+pct(gmc/2999000)+') '+(ok?'<span class="ok">matches 662,349</span>':'<span class="bad">does not match</span>');
 }
 function gmOk(x){return x.s>0&&Math.round(x.gm/x.s*1000)/10>=num('gmt')}
 function gmCls(x){return gmOk(x)?' class="gp"':' class="neg"'}
