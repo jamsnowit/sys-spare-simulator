@@ -130,7 +130,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 <tfoot><tr><th>Total</th><td></td><td id="t0"></td><td id="td"></td><td id="ta" class="c5"></td><td id="tx" class="c6"></td></tr></tfoot>
 </table>
 <div class="bar">
-<label>Target total <input type="number" inputmode="numeric" id="target" step="100" value="2999900"></label>
+<label>Target total <input type="number" inputmode="numeric" id="target" step="100" value="2990000"></label>
 <label>Target GM % <input type="number" inputmode="decimal" id="gmt" step="0.1" value="22"></label>
 <span id="gapPill" class="pill"></span>
 </div>
@@ -188,7 +188,7 @@ ITEMS.forEach(function(it,i){
  +'<td class="x c6"></td>';
  rows.appendChild(tr)});
 function prices(){return Array.prototype.map.call(document.querySelectorAll('#rows input'),function(e){return parseFloat(e.value)||0})}
-var K={pm:13200,freight:142806.7,risk:40140.335,mach:619965,share:80.06,varp:3.135,sga:21.1};
+var K={pm:13200,freight:142806.7,risk:35240.335,mach:619965,share:80.06,varp:3.135,sga:21.1};
 function num(id){if(K.hasOwnProperty(id))return K[id];return parseFloat($(id).value)||0}
 function row(s,c,m,sh,vr,sga){var r={s:s,item:c,mach:m,shared:sh,vr:vr};r.prod=c+m+sh+vr;r.gm=s-r.prod;r.sga=s*sga;r.nm=r.gm-r.sga;return r}
 function model(v,A){
