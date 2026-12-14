@@ -130,7 +130,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 <tfoot><tr><th>Total</th><td></td><td id="t0"></td><td id="td"></td><td id="ta" class="c5"></td><td id="tx" class="c6"></td></tr></tfoot>
 </table>
 <div class="bar">
-<label>Target total <input type="number" inputmode="numeric" id="target" step="100" value="2990000"></label>
+<label>Target total <input type="number" inputmode="numeric" id="target" step="100" value="2999900"></label>
 <label>Target GM % <input type="number" inputmode="decimal" id="gmt" step="0.1" value="22"></label>
 <span id="gapPill" class="pill"></span>
 </div>
@@ -166,13 +166,13 @@ footer{max-width:1000px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-lef
 <script>
 var SY={on:false,t:0,busy:false,timer:null};
 var ITEMS=[
-["Heat sink",5,10,556510,938740,552016.84,999900,1],
-["Dist. tube of PP",3,3,635555,333270,138854.59,400000,2],
-["Pipe of PEX",20,50,223565,343190,145622.89,400000,2],
-["Light guide 1JNL9015528",2,2,387330,348800,149448.76,300000,1],
-["Light guide 1JNL9015553",2,2,387330,348800,149448.76,300000,1],
-["Light guide 1JNL9015584",2,2,383058,344660,146623.79,300000,1],
-["Light guide 1JNL9015595",2,2,376652,341540,144504.89,300000,1]];
+["Heat sink",5,10,556510,938740,552016.84,1100000,1],
+["Dist. tube of PP",3,3,635555,333270,138854.59,291100,2],
+["Pipe of PEX",20,50,223565,343190,145622.89,305200,2],
+["Light guide 1JNL9015528",2,2,387330,348800,149448.76,330200,1],
+["Light guide 1JNL9015553",2,2,387330,348800,149448.76,330100,1],
+["Light guide 1JNL9015584",2,2,383058,344660,146623.79,323900,1],
+["Light guide 1JNL9015595",2,2,376652,341540,144504.89,319400,1]];
 var $=function(id){return document.getElementById(id)};
 var fmt=function(n){return Math.round(n).toLocaleString('en-US')};
 var pct=function(n){return (n*100).toFixed(1)+'%'};
@@ -279,7 +279,7 @@ $('eq2').addEventListener('click',function(){
 $('rows').addEventListener('input',function(e){var k=e.target.getAttribute('data-i');if(k!==null){locked[k]=true;e.target.classList.add('locked')}calc()});
 ['target','gmt'].forEach(function(id){$(id).addEventListener('input',calc)});
 $('showcost').addEventListener('change',applyHide);
-$('reset').addEventListener('click',function(){clearLocks();document.querySelectorAll('#rows input').forEach(function(e,i){e.value=ITEMS[i][6]});calc();feedback(this,'ราคาตั้ง (Option D). '+gmTxt()+'.')});
+$('reset').addEventListener('click',function(){clearLocks();document.querySelectorAll('#rows input').forEach(function(e,i){e.value=ITEMS[i][6]});calc();feedback(this,'ราคาตั้ง. '+gmTxt()+'.')});
 calc();
 
 /* Shared state (needs server.js; silently off when no /api/state) */
